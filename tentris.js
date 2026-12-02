@@ -42,6 +42,17 @@ module.exports = {
     {
       "customType": "regex",
       "managerFilePatterns": [
+        "/(^|/)Dockerfile$/"
+      ],
+      "matchStrings": [
+        "yq==(?<currentValue>\\d+\\.\\d+\\.\\d+)"
+      ],
+      "datasourceTemplate": "pypi",
+      "depNameTemplate": "yq"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": [
         "/^\\.github/.*\\.ya?ml$/"
       ],
       "matchStrings": [
