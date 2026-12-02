@@ -90,6 +90,12 @@ module.exports = {
       "extractVersion": "^(?<version>.+)$"
     },
     {
+      "matchDatasources": [
+        "docker"
+      ],
+      "pinDigests": true
+    },
+    {
       "matchManagers": [
         "github-actions"
       ],
