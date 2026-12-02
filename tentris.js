@@ -21,7 +21,9 @@ module.exports = {
   "enabledManagers": [
     "github-actions",
     "custom.regex",
-    "conan"
+    "conan",
+    "dockerfile",
+    "docker-compose"
   ],
   "customManagers": [
     {
@@ -66,6 +68,15 @@ module.exports = {
         "rlalik/setup-cpp-compiler"
       ],
       "extractVersion": "^(?<version>v\\d+(?:\\.\\d+){0,2})$"
+    },
+    {
+      "matchManagers": [
+        "github-actions"
+      ],
+      "matchDatasources": [
+        "docker"
+      ],
+      "extractVersion": "^(?<version>.+)$"
     },
     {
       "matchManagers": [
