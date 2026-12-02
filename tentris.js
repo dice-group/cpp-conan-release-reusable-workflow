@@ -79,12 +79,6 @@ module.exports = {
       "extractVersion": "^(?<version>.+)$"
     },
     {
-      "matchDepNames": [
-        "aquasec/trivy"
-      ],
-      "minimumReleaseAge": "7 days"
-    },
-    {
       "matchManagers": [
         "github-actions"
       ],
