@@ -21,7 +21,9 @@ module.exports = {
   "enabledManagers": [
     "github-actions",
     "custom.regex",
-    "conan"
+    "conan",
+    "dockerfile",
+    "docker-compose"
   ],
   "customManagers": [
     {
@@ -71,10 +73,15 @@ module.exports = {
       "matchManagers": [
         "github-actions"
       ],
+      "matchDatasources": [
+        "docker"
+      ],
+      "extractVersion": "^(?<version>.+)$"
+    },
+    {
       "matchDepNames": [
         "aquasec/trivy"
       ],
-      "extractVersion": "^(?<version>\\d+\\.\\d+\\.\\d+)$",
       "minimumReleaseAge": "7 days"
     },
     {
