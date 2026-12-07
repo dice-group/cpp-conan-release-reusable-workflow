@@ -18,6 +18,8 @@ module.exports = {
   "schedule": ["* * * * 0"],
   "updateNotScheduled": false,
   "automerge": false,
+  "semanticCommits": "enabled",
+  "semanticCommitScope": null,
   "enabledManagers": [
     "github-actions",
     "custom.regex",
@@ -101,6 +103,12 @@ module.exports = {
       ...(process.env.FORCE_REUSABLE_WORKFLOWS_BUMP === "true"
         ? { "schedule": ["at any time"] }
         : {})
+    },
+    {
+      "matchPackageNames": [
+        "*"
+      ],
+      "semanticCommitType": "bump"
     }
   ]
 };

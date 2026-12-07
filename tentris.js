@@ -18,6 +18,8 @@ module.exports = {
   "schedule": ["* * * * 0"],
   "updateNotScheduled": false,
   "automerge": false,
+  "semanticCommits": "enabled",
+  "semanticCommitScope": null,
   "enabledManagers": [
     "github-actions",
     "custom.regex",
@@ -131,11 +133,15 @@ module.exports = {
         : {})
     },
     {
+      "matchPackageNames": [
+        "*"
+      ],
+      "semanticCommitType": "bump"
+    },
+    {
       "matchRepositories": [
         "tentris/tentris-lib"
       ],
-      "semanticCommits": "enabled",
-      "semanticCommitType": "bump",
       "semanticCommitScope": "libtentris"
     },
     {
