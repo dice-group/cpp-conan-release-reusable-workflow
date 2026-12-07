@@ -129,6 +129,32 @@ module.exports = {
       ...(process.env.FORCE_REUSABLE_WORKFLOWS_BUMP === "true"
         ? { "schedule": ["at any time"] }
         : {})
+    },
+    {
+      "matchRepositories": [
+        "tentris/tentris-lib"
+      ],
+      "semanticCommits": "enabled",
+      "semanticCommitType": "bump",
+      "semanticCommitScope": "libtentris"
+    },
+    {
+      "matchRepositories": [
+        "tentris/tentris-lib"
+      ],
+      "matchFileNames": [
+        "bindings/python/**"
+      ],
+      "semanticCommitScope": "python-bindings"
+    },
+    {
+      "matchRepositories": [
+        "tentris/tentris-lib"
+      ],
+      "matchDepNames": [
+        "nanobind"
+      ],
+      "semanticCommitScope": "python-bindings"
     }
   ]
 };
