@@ -9,6 +9,7 @@ We don't report C++ allocation functions, which are often replaced on purpose (b
 Libraries that are neither in the search dirs of a build script nor in the -L dirs of RUSTFLAGS (system libraries like
 libstdc++ on glibc) and symbols of rust crates themselves, e.g. #[no_mangle] functions, are not checked.
 RUSTFLAGS is read from the environment, so run the script with the RUSTFLAGS of the build.
+The dependency graph is read with cargo metadata, so run the script in the directory of the build.
 """
 
 import itertools
@@ -56,11 +57,7 @@ def rustflags_search_dirs():
 
 def linked_packages(messages):
     """The ids of the packages that are linked into the artifacts of the build"""
-    # Nothing depends on the artifact that cargo builds last, so its package is a member of the built workspace.
-    # The features of the build are unknown, with all of them the dependency graph is a superset of the built one.
-    manifest_path = [m for m in messages if m["reason"] == "compiler-artifact"][-1]["manifest_path"]
-    cargo = subprocess.run(["cargo", "metadata", "--format-version=1", "--locked", "--all-features",
-                            "--manifest-path", manifest_path], capture_output=True, text=True)
+    cargo = subprocess.run(["cargo", "metadata", "--format-version=1", "--locked", "--all-features"], capture_output=True, text=True)
     if cargo.returncode != 0:
         raise SystemExit(f"cargo metadata failed:\n{cargo.stderr}")
     metadata = json.loads(cargo.stdout)
@@ -68,6 +65,9 @@ def linked_packages(messages):
     dependencies = {node["id"]: [dep["pkg"] for dep in node["deps"]
                                  if any(kind["kind"] != "build" for kind in dep["dep_kinds"])]
                     for node in metadata["resolve"]["nodes"]}
+    unknown = {m["package_id"] for m in messages if m["reason"] == "build-script-executed"} - dependencies.keys()
+    if unknown:
+        raise SystemExit(f"Not in the cargo metadata, run the script in the directory of the build: {', '.join(sorted(unknown))}")
 
     linked, todo = set(), list(metadata["workspace_members"])
     while todo:
@@ -91,8 +91,8 @@ def main():
     host_only = sorted({m["package_id"] for m in executed if m["package_id"] not in linked and m["linked_libs"]})
     if host_only:
         print(f"Only linked into build scripts or proc macros, not checked: {', '.join(host_only)}")
-    # rustc also gets the search dirs of the build scripts of all dependencies, we don't know the dependencies so we
-    # search the dirs of all build scripts after the crate's own
+    # rustc also gets the search dirs of the build scripts of all dependencies, we don't track the dependencies of each
+    # crate so we search the dirs of all build scripts after the crate's own
     other_dirs = [Path(path.split("=", 1)[-1]) for m in build_scripts for path in m["linked_paths"]]
     rustflags_dirs = rustflags_search_dirs()
     for message in build_scripts:
